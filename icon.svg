@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#262b38"/>
+      <stop offset="1" stop-color="#14171e"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  <!-- page -->
+  <rect x="126" y="72" width="272" height="368" rx="20" fill="#ffffff"/>
+  <path d="M126 92a20 20 0 0 1 20-20h232a20 20 0 0 1 20 20v44H126z" fill="#4f8cff"/>
+  <circle cx="158" cy="104" r="9" fill="#ffffff" opacity=".9"/>
+  <circle cx="188" cy="104" r="9" fill="#ffffff" opacity=".65"/>
+  <circle cx="218" cy="104" r="9" fill="#ffffff" opacity=".4"/>
+  <!-- zipper teeth -->
+  <g fill="#9aa1b1">
+    <rect x="112" y="96" width="26" height="16" rx="4"/>
+    <rect x="112" y="132" width="26" height="16" rx="4"/>
+    <rect x="112" y="168" width="26" height="16" rx="4"/>
+    <rect x="112" y="204" width="26" height="16" rx="4"/>
+    <rect x="112" y="240" width="26" height="16" rx="4"/>
+    <rect x="112" y="276" width="26" height="16" rx="4"/>
+    <rect x="112" y="312" width="26" height="16" rx="4"/>
+    <rect x="112" y="348" width="26" height="16" rx="4"/>
+    <rect x="112" y="384" width="26" height="16" rx="4"/>
+  </g>
+  <!-- text lines -->
+  <rect x="162" y="168" width="196" height="18" rx="9" fill="#c9cedb"/>
+  <rect x="162" y="200" width="140" height="18" rx="9" fill="#dde1ec"/>
+  <!-- selection box -->
+  <rect x="152" y="240" width="220" height="150" fill="none" stroke="#ff5a5a" stroke-width="7" stroke-dasharray="18 12"/>
+  <!-- bezier path with anchor/control points -->
+  <path d="M176 356 C 220 268, 300 392, 350 282" fill="none" stroke="#22252e" stroke-width="11" stroke-linecap="round"/>
+  <line x1="176" y1="356" x2="220" y2="268" stroke="#4f8cff" stroke-width="5"/>
+  <line x1="350" y1="282" x2="300" y2="392" stroke="#4f8cff" stroke-width="5"/>
+  <rect x="206" y="254" width="28" height="28" rx="6" fill="#4f8cff" stroke="#ffffff" stroke-width="5"/>
+  <rect x="286" y="378" width="28" height="28" rx="6" fill="#4f8cff" stroke="#ffffff" stroke-width="5"/>
+  <circle cx="176" cy="356" r="17" fill="#f28c28" stroke="#ffffff" stroke-width="6"/>
+  <circle cx="350" cy="282" r="17" fill="#f28c28" stroke="#ffffff" stroke-width="6"/>
+</svg>
