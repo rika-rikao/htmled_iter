@@ -1,7 +1,7 @@
 // ZipSite Editor Service Worker
 // 更新時は CACHE のバージョンを必ず上げること（古い版が残る事故防止）。
 // index.html はネットワーク優先なので、通常は再読み込み1回で新版になる。
-const CACHE = "zipsite-v2026-12-18d";
+const CACHE = "zipsite-v2026-12-19a";
 const ASSETS = [
   "./",
   "index.html",
