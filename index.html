@@ -70,16 +70,6 @@ main{flex:1;display:flex;min-height:0}
   border:3px dashed var(--accent);margin:10px;border-radius:14px;
 }
 body.dragging #dropHint{display:flex}
-/* フル画面プレビュー */
-body.fs-preview header,body.fs-preview #ribbon,body.fs-preview #files,
-body.fs-preview #inspector,body.fs-preview #status{display:none!important}
-body.fs-preview #stage{position:fixed;inset:0;z-index:60}
-body.fs-preview #overlay{display:none!important}
-#fsExitBtn{position:fixed;top:calc(10px + var(--safe-t));right:calc(28px + var(--safe-r));
-  z-index:90;display:none;background:rgba(20,24,34,.72);color:#fff;border:1px solid rgba(255,255,255,.35);
-  border-radius:999px;padding:8px 16px;opacity:.65;backdrop-filter:blur(4px)}
-#fsExitBtn:hover,#fsExitBtn:active{opacity:1}
-body.fs-preview #fsExitBtn{display:block}
 #inspector{
   width:270px;flex:none;background:var(--panel);border-left:1px solid var(--line);
   overflow:auto;padding:10px;padding-right:calc(10px + var(--safe-r));
@@ -179,55 +169,172 @@ button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-we
 #printCard .pbtns button{padding:11px;border-radius:10px;border:1px solid #c9ccd6;background:#f3f4f8;color:#222;cursor:pointer}
 #printCard .pbtns button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
 #printCard .note{font-size:12px;color:#666;line-height:1.6;margin:10px 0 0}
-@media (max-width:820px){
-  header{padding-left:calc(24px + var(--safe-l));padding-right:calc(24px + var(--safe-r));gap:6px}
-  header .title{display:none}
-  #openFolderBtn{display:none}
-  #entrySel{max-width:140px}
-  #filesBtn{display:block}
-  #files{
-    position:fixed;top:0;bottom:0;left:0;z-index:20;width:min(78vw,300px);
-    transform:translateX(-105%);transition:transform .2s;box-shadow:4px 0 18px rgba(0,0,0,.5);
-    padding-top:calc(14px + var(--safe-t));
-  }
-  #files.open{transform:none}
-  main{flex-direction:column}
-  #stage{flex:1}
-  #inspector{
-    width:auto;border-left:0;border-top:1px solid var(--line);
-    max-height:40dvh;padding-bottom:calc(10px + var(--safe-b));
-  }
-  #sourceText{height:30dvh}
-  footer{padding-left:calc(24px + var(--safe-l));padding-right:calc(24px + var(--safe-r))}
-  #ribbonTabs{padding-left:calc(18px + var(--safe-l));padding-right:calc(18px + var(--safe-r))}
-  .ribbonPanel{padding-left:calc(12px + var(--safe-l));padding-right:calc(12px + var(--safe-r))}
-  .rgroup{padding:0 6px}
+/* ===== 画面レイアウト（横長／縦長）=====
+   body[data-layout] は JS が縦横比から自動判定（「⋯」メニューで固定も可）。
+   body.compact は縦長、または狭い／低い横長（スマホ横向き等）のときに付く。 */
+body{height:100dvh}
+.sm{display:none}
+#propsBtn,#moreBtn,#mobileBar,#scrim,#moreSheet,.sheetHead{display:none}
+#printCard{max-height:calc(100dvh - 28px - var(--safe-t));overflow:auto}
+#ctxMenu{max-height:calc(100dvh - 8px);overflow:auto}
+.file .srcBtn{flex:none;padding:1px 7px;font-size:11px;border-radius:6px;color:var(--muted)}
+
+/* --- compact共通 --- */
+body.compact .lg{display:none}
+body.compact .sm{display:inline}
+body.compact header{
+  flex-wrap:nowrap;gap:6px;
+  padding:calc(6px + var(--safe-t)) calc(10px + var(--safe-r)) 6px calc(10px + var(--safe-l));
+}
+body.compact header .title,body.compact header .ver{display:none}
+body.compact header button{min-height:38px;padding:6px 11px}
+body.compact #filesBtn,body.compact #moreBtn{display:block}
+body.compact #moreBtn{font-size:18px;line-height:1;padding:6px 12px}
+body.compact #entrySel{flex:1 1 0;min-width:60px;width:0;min-height:38px}
+body.compact #files{
+  position:fixed;top:0;bottom:0;left:0;z-index:20;width:min(82vw,320px);
+  transform:translateX(-105%);transition:transform .2s;box-shadow:4px 0 18px rgba(0,0,0,.5);
+  padding-top:calc(14px + var(--safe-t));padding-bottom:calc(14px + var(--safe-b));
+}
+body.compact #files.open{transform:none}
+body.compact .file{padding:10px 8px;align-items:center}
+body.compact #scrim.on{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:15}
+body.compact #moreSheet.open{
+  display:block;position:fixed;right:calc(8px + var(--safe-r));z-index:30;
+  width:min(340px,calc(100vw - 16px));max-height:calc(100dvh - 70px);overflow:auto;
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  box-shadow:0 14px 40px rgba(0,0,0,.5);padding:12px;
+}
+#moreItems{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#moreItems>*{width:100%;min-height:44px;justify-content:center}
+#moreItems label.chk{border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text)}
+.more-layout{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px}
+.more-layout .seg button{min-height:36px}
+body.compact .sheetHead{
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:-10px;margin:-10px -10px 4px;padding:8px 10px;
+  background:var(--panel);z-index:2;border-bottom:1px solid var(--line);
+}
+.sheetHead .grab{width:40px;height:5px;border-radius:3px;background:var(--line)}
+.sheetHead button{padding:6px 12px}
+body.compact footer{padding:3px calc(12px + var(--safe-r)) calc(3px + var(--safe-b)) calc(12px + var(--safe-l));font-size:11px}
+body.compact #sourceText{height:34dvh}
+/* リボン */
+body.compact #ribbonTabs{padding:2px calc(8px + var(--safe-r)) 0 calc(8px + var(--safe-l));
+  overflow-x:auto;scrollbar-width:none}
+body.compact #ribbonTabs::-webkit-scrollbar{display:none}
+body.compact #ribbonTabs button{padding:8px 14px;flex:none}
+body.compact #ribbonTabs .zoom button{min-width:30px;min-height:32px;padding:3px 4px}
+body.compact #ribbonTabs .zoom #zoomLabel{min-width:0;font-size:11px}
+body.compact #ribbonTabs button[data-tab]{padding:8px 11px}
+body.compact #ribbonTabs .fullBtn{padding:4px 9px;margin-right:2px}
+body.compact #ribbonTabs .collapseHint{padding:0 4px}
+body.compact .ribbonPanel{padding:4px calc(6px + var(--safe-r)) 4px calc(6px + var(--safe-l));
+  -webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+body.compact .rgroup{padding:0 6px;scroll-snap-align:start}
+body.compact .rbtn{min-height:42px;min-width:42px}
+body.compact #ribbon select{min-height:38px}
+#ribbon.collapsed .ribbonPanel{display:none!important}
+#ribbonTabs .collapseHint{display:none}
+body.compact #ribbonTabs .collapseHint{display:inline;color:#888;font-size:11px;padding:0 6px;flex:none}
+
+/* --- 縦長（スマホ縦向き等）--- */
+body[data-layout=portrait] main{flex-direction:column}
+body[data-layout=portrait] #inspector{
+  display:none;width:auto;flex:none;height:min(50dvh,460px);
+  border-left:0;border-top:1px solid var(--line);border-radius:14px 14px 0 0;
+  box-shadow:0 -8px 24px rgba(0,0,0,.35);padding:10px calc(12px + var(--safe-r)) 14px calc(12px + var(--safe-l));
+}
+body[data-layout=portrait].sheet-open #inspector{display:block}
+body[data-layout=portrait].sheet-open.sheet-tall #inspector{height:min(78dvh,760px)}
+body[data-layout=portrait] #mobileBar{
+  display:flex;align-items:center;gap:8px;background:var(--panel);border-top:1px solid var(--line);
+  padding:6px calc(10px + var(--safe-r)) calc(6px + var(--safe-b)) calc(10px + var(--safe-l));
+}
+body[data-layout=portrait] footer{padding-bottom:3px}
+#mobileModeSlot{flex:1;display:flex;min-width:0}
+#mobileModeSlot .seg{flex:1}
+#mobileModeSlot .seg button{flex:1;min-height:42px;padding:6px 4px}
+#mobileBar>button{min-height:42px;flex:none}
+#mbPropsBtn{max-width:38vw;overflow:hidden;text-overflow:ellipsis}
+#mbPropsBtn .caret{font-size:10px;color:var(--muted)}
+body.sheet-open #mbPropsBtn{border-color:var(--accent)}
+body.sheet-open #mbPropsBtn .caret{display:inline-block;transform:rotate(180deg)}
+body[data-layout=portrait] #ctxMenu{
+  left:calc(8px + var(--safe-l))!important;right:calc(8px + var(--safe-r));top:auto!important;
+  bottom:calc(64px + var(--safe-b));max-height:58dvh;border-radius:14px;
+}
+body[data-layout=portrait] #ctxMenu button{display:inline-block;width:50%;padding:12px;text-align:center}
+body[data-layout=portrait] #ctxMenu .ctx-sep{width:auto}
+body[data-layout=portrait] #moreSheet.open{right:8px}
+
+/* --- 狭い／低い横長（スマホ横向き・小さいウィンドウ）--- */
+body.compact[data-layout=landscape] #propsBtn{display:block}
+body.compact[data-layout=landscape].sheet-open #propsBtn{background:var(--accent);border-color:var(--accent);color:#fff}
+body.compact[data-layout=landscape] #modeSeg button{min-height:36px;padding:6px 10px}
+body.compact[data-layout=landscape] #inspector{
+  position:fixed;top:0;bottom:0;right:0;z-index:20;width:min(86vw,330px);
+  transform:translateX(105%);transition:transform .2s;box-shadow:-4px 0 18px rgba(0,0,0,.5);
+  border-left:1px solid var(--line);
+  padding-top:calc(10px + var(--safe-t));padding-bottom:calc(10px + var(--safe-b));
+}
+body.compact[data-layout=landscape].sheet-open #inspector{transform:none}
+body.compact[data-layout=landscape] .sheetHead{margin-top:calc(-10px - var(--safe-t))}
+body.compact[data-layout=landscape] .rbtn{padding:4px 7px}
+body.compact[data-layout=landscape] .rbtn .ic{display:inline;margin-right:3px;font-size:15px}
+body.compact[data-layout=landscape] .rgroup label br{display:none}
+
+/* --- 全画面プレビュー --- */
+#ribbonTabs .fullBtn{border:1px solid #d0d0d0;border-radius:6px;background:#fff;color:#333;padding:3px 10px;margin:0 6px 2px 0;flex:none}
+#ribbonTabs .fullBtn:hover{background:#eef3ff}
+#fullExitBtn{display:none}
+body.fullpreview header,body.fullpreview #ribbon,body.fullpreview #files,body.fullpreview #inspector,
+body.fullpreview footer,body.fullpreview #mobileBar,body.fullpreview #scrim,body.fullpreview #moreSheet{display:none!important}
+body.fullpreview #fullExitBtn{
+  display:block;position:fixed;z-index:60;top:calc(10px + var(--safe-t));right:calc(10px + var(--safe-r));
+  padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.25);
+  background:rgba(20,22,28,.72);color:#fff;font-size:13px;opacity:.75;backdrop-filter:blur(4px);
+  box-shadow:0 4px 14px rgba(0,0,0,.35);
+}
+body.fullpreview #fullExitBtn:hover{opacity:1}
+body.compact.fullpreview #fullExitBtn span{display:none}
+/* --- タッチ操作向け（指で掴みやすいハンドル）--- */
+@media (pointer:coarse){
+  .handle{width:20px;height:20px;border-width:2px}
+  .handle.rot{width:22px;height:22px}
+  .pt-handle{width:22px;height:22px}
+  .pt-handle.ctrl{width:18px;height:18px}
+  #tableGridPicker .grid{grid-template-columns:repeat(8,28px)}
+  #tableGridPicker .cell{width:28px;height:28px}
+  .file .srcBtn{padding:6px 10px;font-size:12px}
 }
 </style>
 </head>
 <body>
 <header>
   <span class="title">ZipSite Editor</span>
-  <button id="filesBtn" type="button">ファイル</button>
-  <button id="openZipBtn" class="primary" type="button">ZIP/HTMLを開く</button>
+  <button id="filesBtn" type="button" title="ファイル一覧">☰<span class="lg"> ファイル</span></button>
+  <button id="openZipBtn" class="primary" type="button"><span class="lg">ZIP/HTMLを開く</span><span class="sm">開く</span></button>
   <button id="openFolderBtn" type="button">フォルダ</button>
   <button id="sampleBtn" type="button">サンプル</button>
   <button id="quizSampleBtn" type="button">小テスト例</button>
   <select id="entrySel" title="表示ページ"></select>
   <div class="seg" id="modeSeg">
-    <button type="button" data-mode="select" class="on">選択・移動</button>
-    <button type="button" data-mode="text">文字編集</button>
+    <button type="button" data-mode="select" class="on"><span class="lg">選択・移動</span><span class="sm">選択</span></button>
+    <button type="button" data-mode="text"><span class="lg">文字編集</span><span class="sm">文字</span></button>
     <button type="button" data-mode="preview">プレビュー</button>
   </div>
-  <button id="fsBtn" type="button" title="編集UIを隠してプレビューだけを全画面表示（Escで終了）">⛶ 全画面</button>
-  <label class="chk"><input type="checkbox" id="scriptsChk" checked>JS実行</label>
-  <button id="undoBtn" type="button" disabled>↩ 戻す</button>
-  <button id="redoBtn" type="button" disabled>↪ 進む</button>
+  <label class="chk" id="scriptsChkLabel"><input type="checkbox" id="scriptsChk" checked>JS実行</label>
+  <button id="undoBtn" type="button" disabled title="戻す">↩<span class="lg"> 戻す</span></button>
+  <button id="redoBtn" type="button" disabled title="進む">↪<span class="lg"> 進む</span></button>
   <button id="aiZipBtn" type="button">AI用ZIP</button>
   <button id="printLayoutBtn" type="button" title="用紙の印刷可能幅で表示し、ページ境界線を出す">用紙表示</button>
   <button id="printBtn" type="button">印刷/PDF</button>
   <button id="exportBtn" class="primary" type="button">ZIP書き出し</button>
-  <span class="ver" id="ver">2026-12-19a</span>
+  <button id="propsBtn" type="button" title="プロパティ（選択中の要素）">⚙<span class="lg"> プロパティ</span></button>
+  <button id="moreBtn" type="button" title="その他のメニュー" aria-haspopup="true">⋯</button>
+  <span class="ver" id="ver">2026-12-19b</span>
   <input type="file" id="zipInput" accept=".zip,.html,.htm,.svg,application/zip,text/html,image/svg+xml" hidden>
   <input type="file" id="folderInput" webkitdirectory hidden>
   <input type="file" id="imgInput" accept="image/*" hidden>
@@ -239,6 +346,8 @@ button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-we
     <button type="button" data-tab="table">表</button>
     <button type="button" data-tab="svg">図形</button>
     <span class="spacer"></span>
+    <button type="button" id="fullPreviewBtn" class="fullBtn" title="全画面プレビュー（Escで終了）">⛶<span class="lg"> 全画面</span></button>
+    <button type="button" id="ribbonToggle" class="collapseHint" title="リボンを折りたたむ／広げる">▴</button>
     <span class="zoom"><button type="button" id="zoomOut" title="縮小">−</button><button type="button" id="zoomLabel" title="100%に戻す">100%</button><button type="button" id="zoomIn" title="拡大">＋</button></span>
   </div>
   <div class="ribbonPanel on" id="panel-home">
@@ -331,6 +440,19 @@ button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-we
     </div>
   </div>
 </nav>
+<button type="button" id="fullExitBtn" title="全画面プレビューを終了（Esc）">✕<span> 全画面を終了</span></button>
+<div id="scrim"></div>
+<div id="moreSheet" role="menu" aria-label="その他のメニュー">
+  <div class="more-items" id="moreItems"></div>
+  <div class="more-layout">
+    <span>画面レイアウト</span>
+    <div class="seg" id="layoutSeg">
+      <button type="button" data-layout="auto" class="on">自動</button>
+      <button type="button" data-layout="landscape">横長</button>
+      <button type="button" data-layout="portrait">縦長</button>
+    </div>
+  </div>
+</div>
 <div id="tableGridPicker"><div class="grid"></div><div class="cap">表のサイズを選択</div></div>
 <div id="ctxMenu"></div>
 <div id="printModal" role="dialog" aria-label="印刷設定">
@@ -373,9 +495,9 @@ button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-we
     <iframe id="preview" title="プレビュー"></iframe>
     <div id="overlay"></div>
     <div id="dropHint">ZIP / HTMLをドロップして読み込み</div>
-    <button id="fsExitBtn" type="button">✕ 全画面を終了</button>
   </section>
   <aside id="inspector">
+    <div class="sheetHead"><button id="sheetCtxBtn" type="button">操作</button><span class="grab"></span><button id="sheetCloseBtn" type="button">閉じる</button></div>
     <div id="inspMain">
       <h2>選択中の要素</h2>
       <div id="selInfo">未選択<span class="sub"><br>プレビュー上の要素をタップ／クリック</span></div>
@@ -444,6 +566,11 @@ button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-we
   </aside>
 </main>
 <footer id="status">読み込み中…</footer>
+<div id="mobileBar">
+  <div id="mobileModeSlot"></div>
+  <button id="mbCtxBtn" type="button" title="選択中の要素の操作メニュー">操作</button>
+  <button id="mbPropsBtn" type="button" title="プロパティを開く／閉じる"><span id="mbPropsLabel">プロパティ</span> <span class="caret">▲</span></button>
+</div>
 <div id="selftest-output"></div>
 <script>
 "use strict";
@@ -748,10 +875,16 @@ function renderFileList(){
     const dirty=document.createElement("span"); dirty.className="dirty"; dirty.textContent=f.dirty?"●":"";
     const sz=document.createElement("span"); sz.className="sz"; sz.textContent=fmtSize(f.bytes.length);
     div.append(star,name,dirty,sz);
+    if(TEXT_EXT.test(p)){
+      const sb=document.createElement("button"); sb.type="button"; sb.className="srcBtn";
+      sb.textContent="ソース"; sb.title=p+" のソースを編集";
+      sb.addEventListener("click",ev=>{ ev.stopPropagation(); openSourceEditor(p); });
+      div.appendChild(sb);
+    }
     div.title=p+"（ダブルクリックでソース編集）";
     div.addEventListener("dblclick",()=>{ if(TEXT_EXT.test(p)) openSourceEditor(p); });
     div.addEventListener("click",()=>{
-      $("files").classList.remove("open");
+      closeFiles();
       if(/\.(html?|svg)$/i.test(p)){ if(p!==S.entry){ S.entry=p; S.selectedId=null; S.svgPointEdit=false; S.undo=[]; S.redo=[]; updateUndoBtns(); renderEntrySelect(); renderFileList(); buildPreview(); } }
       else if(TEXT_EXT.test(p)) openSourceEditor(p);
       else setStatus(p+"（"+fmtSize(f.bytes.length)+"）はバイナリのためソース編集できません");
@@ -1000,6 +1133,7 @@ function selectElement(el){
     setStatus("この要素はスクリプトが生成したため、編集してもZIPへ書き戻せません");
 }
 function updateInspector(el){
+  updateMobilePropsLabel(el);
   const info=$("selInfo");
   if(!el){
     info.innerHTML='未選択<span class="sub"><br>プレビュー上の要素をタップ／クリック</span>';
@@ -1294,6 +1428,7 @@ function attachEditor(keepId, scrollPos){
   },true);
   doc.addEventListener("keydown",e=>{
     const mod=e.ctrlKey||e.metaKey;
+    if(FULL.on&&e.key==="Escape"){ e.preventDefault(); exitFullPreview(); return; }
     if(S.drawMode){
       if(e.key==="Enter"){ e.preventDefault(); finishDraw(); }
       if(e.key==="Escape"){ e.preventDefault(); cancelDraw(); setStatus("描画を取消しました"); }
@@ -2545,45 +2680,6 @@ async function finishDraw(){
   setStatus("図形を追加しました");
 }
 
-/* ---------- フル画面プレビュー ---------- */
-function setMode(mode){
-  S.mode=mode;
-  document.querySelectorAll("#modeSeg button").forEach(b=>
-    b.classList.toggle("on",b.dataset.mode===mode));
-  const doc=previewDoc();
-  if(doc){
-    doc.documentElement.classList.remove("ze-mode-select","ze-mode-text","ze-mode-preview");
-    doc.documentElement.classList.add("ze-mode-"+mode);
-    if(mode==="preview") selectElement(null);
-    else updateHandles();
-  }
-}
-function enterFsPreview(){
-  if(document.body.classList.contains("fs-preview")) return;
-  if(S.editingEl) endTextEdit();
-  S.fsPrevMode=S.mode;
-  S.fsPrevZoom=S.zoom;
-  S.fsNative=false;
-  setMode("preview");
-  if(S.zoom!==1){ S.zoom=1; applyZoom(); }
-  document.body.classList.add("fs-preview");
-  const stage=$("stage");
-  if(stage.requestFullscreen){
-    // iPhone Safariは要素フルスクリーン非対応 → CSS疑似フル画面のまま
-    stage.requestFullscreen().then(()=>{ S.fsNative=true; }).catch(()=>{});
-  }
-  setStatus("フル画面プレビュー中（Escまたは右上ボタンで終了）");
-}
-function exitFsPreview(){
-  if(!document.body.classList.contains("fs-preview")) return;
-  document.body.classList.remove("fs-preview");
-  if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
-  S.fsNative=false;
-  if(S.fsPrevZoom&&S.fsPrevZoom!==S.zoom){ S.zoom=S.fsPrevZoom; applyZoom(); }
-  setMode(S.fsPrevMode||"select");
-  setStatus("フル画面プレビューを終了しました");
-}
-
 /* ---------- コンテキストメニュー・ズーム ---------- */
 function armSvgAddPoint(){
   const el=selectedPreviewEl();
@@ -2936,11 +3032,200 @@ function openSourceEditor(path){
   $("sourceText").value=decodeText(S.files.get(path).bytes);
   $("inspMain").style.display="none";
   $("sourceMain").style.display="block";
+  if(Layout.compact){ closeFiles(); document.body.classList.add("sheet-tall"); setSheetOpen(true); }
 }
 function closeSourceEditor(){
   S.sourceEditPath=null;
   $("sourceMain").style.display="none";
   $("inspMain").style.display="block";
+  document.body.classList.remove("sheet-tall");
+}
+
+/* ---------- 画面レイアウト（横長／縦長を自動判定して切り替え） ---------- */
+// body[data-layout] = "portrait" | "landscape"、body.compact = 縦長 or 狭い/低い横長。
+// compact時はヘッダーの副ボタンを「⋯」メニューへ、縦長時はモード切替を下部バーへ移す。
+const Layout={pref:"auto",current:null,compact:null,anchors:new Map(),lastW:0};
+const LAYOUT_PREF_KEY="zipsite-layout-pref";
+const MORE_IDS=["exportBtn","printBtn","printLayoutBtn","aiZipBtn","openFolderBtn","sampleBtn","quizSampleBtn","scriptsChkLabel"];
+function moveToSlot(el,slot){
+  if(!el||el.parentNode===slot&&slot.lastChild===el) return;
+  if(!Layout.anchors.has(el)){
+    const a=document.createComment("slot:"+el.id);
+    el.parentNode.insertBefore(a,el); Layout.anchors.set(el,a);
+  }
+  slot.appendChild(el);
+}
+function restoreFromSlot(el){
+  const a=Layout.anchors.get(el);
+  if(a&&a.nextSibling!==el) a.parentNode.insertBefore(el,a.nextSibling);
+}
+function computeLayout(){
+  const w=window.innerWidth, h=window.innerHeight;
+  const layout=Layout.pref==="auto"?(h>w?"portrait":"landscape"):Layout.pref;
+  const compact=layout==="portrait"||w<=900||h<=560;
+  return {layout,compact};
+}
+function isTypingFocus(){
+  const a=document.activeElement;
+  return !!a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable||
+    (a.tagName==="IFRAME"&&!!S.editingEl));
+}
+function applyLayout(force){
+  const w=window.innerWidth;
+  // ソフトキーボードの開閉（幅は変わらず高さだけ変化）ではレイアウトを切り替えない
+  if(!force&&Layout.current&&w===Layout.lastW&&isTypingFocus()) return false;
+  Layout.lastW=w;
+  const {layout,compact}=computeLayout();
+  if(!force&&layout===Layout.current&&compact===Layout.compact) return false;
+  const layoutChanged=layout!==Layout.current;
+  Layout.current=layout; Layout.compact=compact;
+  document.body.dataset.layout=layout;
+  document.body.classList.toggle("compact",compact);
+  for(const id of MORE_IDS){
+    const el=$(id); if(!el) continue;
+    if(compact) moveToSlot(el,$("moreItems")); else restoreFromSlot(el);
+  }
+  if(layout==="portrait") moveToSlot($("modeSeg"),$("mobileModeSlot"));
+  else restoreFromSlot($("modeSeg"));
+  closeMoreSheet();
+  if(!compact) $("files").classList.remove("open");
+  if(layoutChanged&&compact) setSheetOpen(!!S.sourceEditPath,true);
+  if(!compact) setRibbonCollapsed(false);
+  updateScrim();
+  requestAnimationFrame(()=>{
+    if(S.printLayout&&previewDoc()) applyPrintLayout({quiet:true});
+    else updateHandles();
+  });
+  return true;
+}
+function setLayoutPref(pref){
+  Layout.pref=pref;
+  try{ localStorage.setItem(LAYOUT_PREF_KEY,pref); }catch(_){}
+  document.querySelectorAll("#layoutSeg button").forEach(b=>b.classList.toggle("on",b.dataset.layout===pref));
+  applyLayout(true);
+  setStatus("画面レイアウト: "+{auto:"自動（縦横比で切替）",landscape:"横長に固定",portrait:"縦長に固定"}[pref]);
+}
+function setSheetOpen(open,quiet){
+  document.body.classList.toggle("sheet-open",open);
+  if(!open) document.body.classList.remove("sheet-tall");
+  updateScrim();
+  if(!quiet) requestAnimationFrame(()=>updateHandles());
+}
+function setRibbonCollapsed(c){
+  $("ribbon").classList.toggle("collapsed",c);
+  $("ribbonToggle").textContent=c?"▾":"▴";
+}
+function closeFiles(){ $("files").classList.remove("open"); updateScrim(); }
+function openMoreSheet(){
+  const sh=$("moreSheet");
+  sh.style.top=(document.querySelector("header").getBoundingClientRect().bottom+6)+"px";
+  sh.classList.add("open"); updateScrim();
+}
+function closeMoreSheet(){ $("moreSheet").classList.remove("open"); updateScrim(); }
+function updateScrim(){
+  const on=Layout.compact&&($("files").classList.contains("open")||$("moreSheet").classList.contains("open"));
+  $("scrim").classList.toggle("on",!!on);
+}
+function updateMobilePropsLabel(el){
+  const lab=$("mbPropsLabel"); if(!lab) return;
+  if(!el){ lab.textContent="プロパティ"; return; }
+  lab.textContent=el.tagName.toLowerCase()+(el.id?"#"+el.id:"");
+}
+function openCtxForSelection(){
+  if(!selectedPreviewEl()){ setStatus("先にプレビュー上の要素をタップして選択してください"); return; }
+  const r=$("stage").getBoundingClientRect();
+  showCtxMenu(r.left+r.width/2-90,r.top+40);
+}
+function initLayout(){
+  try{ const p=localStorage.getItem(LAYOUT_PREF_KEY); if(p==="portrait"||p==="landscape") Layout.pref=p; }catch(_){}
+  document.querySelectorAll("#layoutSeg button").forEach(b=>b.classList.toggle("on",b.dataset.layout===Layout.pref));
+  applyLayout(true);
+  let raf=0;
+  const onResize=()=>{ cancelAnimationFrame(raf); raf=requestAnimationFrame(()=>applyLayout(false)); };
+  window.addEventListener("resize",onResize);
+  window.addEventListener("orientationchange",()=>setTimeout(()=>applyLayout(true),120));
+  const mq=window.matchMedia&&window.matchMedia("(orientation: portrait)");
+  if(mq&&mq.addEventListener) mq.addEventListener("change",onResize);
+  // リボン折りたたみ・シート開閉などでプレビュー領域の大きさが変わったらハンドルを追従
+  if(window.ResizeObserver) new ResizeObserver(()=>updateHandles()).observe($("stage"));
+  $("moreBtn").addEventListener("click",e=>{
+    e.stopPropagation();
+    $("moreSheet").classList.contains("open")?closeMoreSheet():(closeFiles(),openMoreSheet());
+  });
+  $("moreItems").addEventListener("click",e=>{ if(e.target.closest("button")) closeMoreSheet(); });
+  $("layoutSeg").addEventListener("click",e=>{
+    const b=e.target.closest("button[data-layout]"); if(!b) return;
+    closeMoreSheet(); setLayoutPref(b.dataset.layout);
+  });
+  $("scrim").addEventListener("click",()=>{ closeFiles(); closeMoreSheet(); });
+  $("propsBtn").addEventListener("click",()=>setSheetOpen(!document.body.classList.contains("sheet-open")));
+  $("mbPropsBtn").addEventListener("click",()=>setSheetOpen(!document.body.classList.contains("sheet-open")));
+  $("sheetCloseBtn").addEventListener("click",()=>{
+    if(S.sourceEditPath) closeSourceEditor();
+    setSheetOpen(false);
+  });
+  $("mbCtxBtn").addEventListener("click",openCtxForSelection);
+  $("sheetCtxBtn").addEventListener("click",openCtxForSelection);
+  document.addEventListener("keydown",e=>{
+    if(e.key==="Escape"&&Layout.compact){ closeFiles(); closeMoreSheet(); }
+  });
+}
+
+/* ---------- 全画面プレビュー ----------
+   プレビューモードにしてUIを隠し、ブラウザの全画面表示も試す（非対応のiPhone等は画面いっぱい表示で代用）。
+   CliPage埋め込み時は親に枠ごと全画面にしてもらう。 */
+const FULL={on:false,prevMode:"select",native:false};
+function setEditMode(mode){
+  const b=document.querySelector('#modeSeg button[data-mode="'+mode+'"]');
+  if(b&&S.mode!==mode) b.click();
+}
+function enterFullPreview(){
+  if(FULL.on) return;
+  if(S.editingEl) endTextEdit();
+  FULL.on=true; FULL.prevMode=S.mode;
+  closeMoreSheet&&closeMoreSheet();
+  setEditMode("preview");
+  document.body.classList.add("fullpreview");
+  const host=typeof embedHost==="function"?embedHost():null;
+  if(host&&host.setFullscreen) host.setFullscreen(true);
+  else{
+    const el=document.documentElement;
+    const req=el.requestFullscreen||el.webkitRequestFullscreen;
+    if(req&&!document.fullscreenElement){
+      try{ const r=req.call(el); FULL.native=true; if(r&&r.catch) r.catch(()=>{ FULL.native=false; }); }catch(_){ FULL.native=false; }
+    }
+  }
+  setStatus("全画面プレビュー（Esc または右上の ✕ で終了）");
+  requestAnimationFrame(()=>{ if(S.printLayout&&previewDoc()) applyPrintLayout({quiet:true}); });
+}
+function exitFullPreview(fromHost){
+  if(!FULL.on) return;
+  FULL.on=false;
+  document.body.classList.remove("fullpreview");
+  const host=typeof embedHost==="function"?embedHost():null;
+  if(host&&host.setFullscreen&&!fromHost) host.setFullscreen(false);
+  const fsEl=document.fullscreenElement||document.webkitFullscreenElement;
+  if(FULL.native&&fsEl){
+    const ex=document.exitFullscreen||document.webkitExitFullscreen;
+    try{ const r=ex&&ex.call(document); if(r&&r.catch) r.catch(()=>{}); }catch(_){}
+  }
+  FULL.native=false;
+  setEditMode(FULL.prevMode||"select");
+  requestAnimationFrame(()=>{
+    if(S.printLayout&&previewDoc()) applyPrintLayout({quiet:true}); else updateHandles();
+  });
+}
+function toggleFullPreview(){ FULL.on?exitFullPreview():enterFullPreview(); }
+function initFullPreview(){
+  $("fullPreviewBtn").addEventListener("click",e=>{ e.stopPropagation(); enterFullPreview(); });
+  $("fullExitBtn").addEventListener("click",()=>exitFullPreview());
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&FULL.on){ e.preventDefault(); exitFullPreview(); } });
+  const onFs=()=>{
+    const fsEl=document.fullscreenElement||document.webkitFullscreenElement;
+    if(!fsEl&&FULL.on&&FULL.native) exitFullPreview();
+  };
+  document.addEventListener("fullscreenchange",onFs);
+  document.addEventListener("webkitfullscreenchange",onFs);
 }
 
 /* ---------- UI配線 ---------- */
@@ -3001,7 +3286,9 @@ function initUI(){
     $("printModal").classList.remove("open");
     printPreview();
   });
-  $("filesBtn").addEventListener("click",()=>$("files").classList.toggle("open"));
+  $("filesBtn").addEventListener("click",()=>{ closeMoreSheet(); $("files").classList.toggle("open"); updateScrim(); });
+  initLayout();
+  initFullPreview();
   $("entrySel").addEventListener("change",e=>{
     S.entry=e.target.value; S.selectedId=null; S.undo=[]; S.redo=[];
     updateUndoBtns(); renderFileList(); buildPreview();
@@ -3023,15 +3310,6 @@ function initUI(){
                preview:"プレビューモード：リンクやボタンをそのまま操作できます"}[S.mode]);
   });
   $("scriptsChk").addEventListener("change",()=>buildPreview(S.selectedId));
-  $("fsBtn").addEventListener("click",enterFsPreview);
-  $("fsExitBtn").addEventListener("click",exitFsPreview);
-  document.addEventListener("fullscreenchange",()=>{
-    if(!document.fullscreenElement&&S.fsNative) exitFsPreview();
-  });
-  document.addEventListener("keydown",e=>{
-    if(e.key==="Escape"&&document.body.classList.contains("fs-preview")&&!document.fullscreenElement)
-      exitFsPreview();
-  });
   $("undoBtn").addEventListener("click",doUndo);
   $("redoBtn").addEventListener("click",doRedo);
   $("exportBtn").addEventListener("click",()=>{
@@ -3195,8 +3473,12 @@ function initRibbon(){
     if(e.target.closest("button")) e.preventDefault();
   });
   $("ribbonTabs").addEventListener("click",e=>{
+    if(e.target.closest("#ribbonToggle")){ setRibbonCollapsed(!$("ribbon").classList.contains("collapsed")); return; }
     const btn=e.target.closest("button[data-tab]");
-    if(btn) activateRibbonTab(btn.dataset.tab);
+    if(!btn) return;
+    // 小さい画面では、選択中のタブをもう一度タップするとリボンを折りたたむ／広げる
+    if(Layout.compact&&btn.classList.contains("on")) setRibbonCollapsed(!$("ribbon").classList.contains("collapsed"));
+    else{ activateRibbonTab(btn.dataset.tab); setRibbonCollapsed(false); }
   });
   ribbon.addEventListener("click",e=>{
     const fmt=e.target.closest("[data-fmt]");
@@ -3337,7 +3619,7 @@ function initRibbon(){
   $("insTable").addEventListener("click",e=>{
     const r=e.currentTarget.getBoundingClientRect();
     picker.style.display=picker.style.display==="block"?"none":"block";
-    picker.style.left=Math.min(r.left,innerWidth-210)+"px";
+    picker.style.left=Math.max(4,Math.min(r.left,innerWidth-picker.offsetWidth-4))+"px";
     picker.style.top=(r.bottom+6)+"px";
     cap.textContent="表のサイズを選択";
     grid.querySelectorAll(".cell").forEach(n=>n.classList.remove("hot"));
@@ -3565,13 +3847,29 @@ async function selftest(){
     const ctxLabels2=[...document.querySelectorAll("#ctxMenu button")].map(b=>b.textContent);
     check("ctx menu no svg items for non-svg", !ctxLabels2.some(t=>t.includes("点編集")));
     $("ctxMenu").style.display="none";
-    // --- フル画面プレビュー ---
-    enterFsPreview();
-    check("fs preview on", document.body.classList.contains("fs-preview")&&S.mode==="preview");
-    check("fs exit button visible", getComputedStyle($("fsExitBtn")).display!=="none");
-    exitFsPreview();
-    check("fs preview off restores mode",
-      !document.body.classList.contains("fs-preview")&&S.mode!=="preview");
+    // 全画面プレビュー
+    enterFullPreview();
+    check("fullpreview on", document.body.classList.contains("fullpreview")&&S.mode==="preview"&&getComputedStyle(document.querySelector("header")).display==="none");
+    exitFullPreview();
+    check("fullpreview off", !document.body.classList.contains("fullpreview")&&S.mode!=="preview"&&getComputedStyle(document.querySelector("header")).display!=="none");
+    // 画面レイアウト（縦長／横長）の切り替え
+    const prefBefore=Layout.pref;
+    setLayoutPref("portrait");
+    check("layout portrait flag", document.body.dataset.layout==="portrait"&&document.body.classList.contains("compact"));
+    check("portrait: mode seg in bottom bar", $("modeSeg").parentNode===$("mobileModeSlot"));
+    check("portrait: export in more menu", $("exportBtn").parentNode===$("moreItems"));
+    setSheetOpen(true);
+    check("portrait: sheet opens", getComputedStyle($("inspector")).display!=="none");
+    setSheetOpen(false);
+    check("portrait: sheet closes", getComputedStyle($("inspector")).display==="none");
+    setLayoutPref("landscape");
+    const wide=window.innerWidth>900&&window.innerHeight>560;
+    check("landscape flag", document.body.dataset.layout==="landscape"&&document.body.classList.contains("compact")===!wide);
+    if(wide){
+      check("landscape: header restored", $("exportBtn").parentNode.tagName==="HEADER"&&$("modeSeg").parentNode.tagName==="HEADER");
+      check("landscape: header order kept", $("openZipBtn").nextElementSibling===$("openFolderBtn")&&$("redoBtn").nextElementSibling===$("aiZipBtn"));
+    }
+    setLayoutPref(prefBefore);
   }catch(err){
     lines.push("FAIL exception: "+err.message); fails++;
   }
